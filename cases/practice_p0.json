@@ -1,0 +1,68 @@
+{
+  "schema_version": "hybrid-case/v1",
+  "case_id": "DEMO-H5-PRACTICE-P0",
+  "title": "随堂练习：护眼弹窗拦截 + 横屏切换 + 公式键盘输入 + 异步提交",
+  "platforms": ["android", "ios", "harmony", "web-mobile"],
+  "note": "平台无关语义用例：无写死坐标、无 XPath、无 adb/hdc 命令；主定位仅作快路径 hint，失败后由运行时 DOM/VLM 语义兜底。",
+  "steps": [
+    {
+      "id": "S1",
+      "action": "assert_text",
+      "expected_text": "请使用下方自定义公式键盘输入表达式",
+      "description": "确认题目已加载"
+    },
+    {
+      "id": "S2",
+      "action": "tap",
+      "target_id": "toggle_orientation",
+      "selector_hint": "[data-testid=\"toggle-orientation\"]",
+      "semantic_description": "切换横屏按钮",
+      "keywords": ["切换横屏", "横屏"]
+    },
+    {
+      "id": "S3",
+      "action": "wait_orientation",
+      "expected": "landscape",
+      "description": "等待横屏布局与尺寸稳定"
+    },
+    {
+      "id": "S4",
+      "action": "tap",
+      "target_id": "key_x",
+      "selector_hint": "[data-testid=\"key-x\"]",
+      "semantic_description": "公式键盘 x 键",
+      "keywords": ["x"]
+    },
+    {
+      "id": "S5",
+      "action": "tap",
+      "target_id": "key_plus",
+      "selector_hint": "[data-testid=\"key-plus\"]",
+      "semantic_description": "公式键盘 + 键",
+      "keywords": ["+"]
+    },
+    {
+      "id": "S6",
+      "action": "tap",
+      "target_id": "key_1",
+      "selector_hint": "[data-testid=\"key-1\"]",
+      "semantic_description": "公式键盘 1 键",
+      "keywords": ["1"]
+    },
+    {
+      "id": "S7",
+      "action": "tap",
+      "target_id": "submit_answer",
+      "selector_hint": "[data-testid=\"submit-answer\"]",
+      "semantic_description": "提交答案或确认交卷按钮",
+      "keywords": ["提交答案", "确认交卷", "交卷", "提交"]
+    },
+    {
+      "id": "S8",
+      "action": "assert_text",
+      "expected_text": "提交成功",
+      "timeout_ms": 4000,
+      "description": "等待异步批改并确认提交成功"
+    }
+  ]
+}

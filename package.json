@@ -1,0 +1,26 @@
+{
+  "name": "yc-h5-auto",
+  "version": "1.0.0",
+  "description": "洋葱学园 Android H5 混合自动化 CLI（零依赖，基于原生 CDP + ADB）",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "drivers/",
+    "engine/",
+    "scripts/",
+    "README.md"
+  ],
+  "bin": {
+    "yc-h5": "./bin/yc-h5.mjs"
+  },
+  "scripts": {
+    "doctor": "node ./bin/yc-h5.mjs doctor",
+    "list": "node ./bin/yc-h5.mjs list",
+    "run:all": "node ./bin/yc-h5.mjs run all",
+    "runs": "node ./bin/yc-h5.mjs runs"
+  }
+}

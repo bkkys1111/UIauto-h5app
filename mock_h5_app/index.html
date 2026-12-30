@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>洋葱学园 H5 练习页（Demo）</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .app.landscape .workspace {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .title { font-size: 16px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .question-stem {
+      font-size: 16px;
+      line-height: 1.6;
+      margin: 0 0 10px;
+    }
+    .formula-box {
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 48px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .key {
+      padding: 12px 6px;
+      font-size: 17px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .key.clear {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fdba74;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .submit-btn-mutated {
+      background: #0f766e;
+      color: #fff;
+      border: 1px solid #0f766e;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result.ok { background: var(--ok-bg); color: var(--ok); }
+    .result.loading { background: var(--warn-bg); color: var(--warn); }
+    .result.err { background: var(--danger-bg); color: var(--danger); }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 340px;
+      width: 100%;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 18px; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app portrait">
+    <div class="topbar">
+      <div>
+        <span class="title">洋葱学园 · 随堂练习</span>
+        <span class="badge" id="orientation-badge">竖屏</span>
+      </div>
+      <button id="toggle-orientation" data-testid="toggle-orientation" aria-label="切换横竖屏">
+        切换横屏
+      </button>
+    </div>
+
+    <div class="workspace">
+      <section class="card">
+        <p class="question-stem" id="question-stem">
+          【一元二次方程】请使用下方自定义公式键盘输入表达式：<strong>x+1</strong>
+        </p>
+        <div class="formula-box" id="formula-display" data-testid="formula-display" aria-label="公式输入框"></div>
+        <div class="meta">模拟 H5 痛点：护眼蒙层、横竖屏布局切换、自定义公式键盘、异步交卷回执。</div>
+      </section>
+
+      <section class="card">
+        <div class="keyboard" role="group" aria-label="公式键盘">
+          <button class="key" data-testid="key-x" data-key="x">x</button>
+          <button class="key" data-testid="key-sq" data-key="²">²</button>
+          <button class="key" data-testid="key-plus" data-key="+">+</button>
+          <button class="key" data-testid="key-1" data-key="1">1</button>
+          <button class="key" data-testid="key-eq" data-key="=">=</button>
+          <button class="key" data-testid="key-0" data-key="0">0</button>
+          <button class="key clear" data-testid="key-clear" data-key="CLEAR">清除</button>
+        </div>
+
+        <div class="actions" id="action-area"></div>
+        <div class="result" id="result-banner" data-testid="result-banner"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="popup-layer"></div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const variant = params.get("variant") || "standard";
+      const popupMode = params.get("popup") || "eye-care";
+
+      window.__APP_BRIDGE__ = {
+        orientation: "portrait",
+        variant: variant,
+        popupMode: popupMode,
+        setOrientation(next) {
+          this.orientation = next === "landscape" ? "landscape" : "portrait";
+          const app = document.getElementById("app");
+          app.className = "app " + this.orientation;
+          document.getElementById("orientation-badge").textContent =
+            this.orientation === "landscape" ? "横屏" : "竖屏";
+          document.getElementById("toggle-orientation").textContent =
+            this.orientation === "landscape" ? "切换竖屏" : "切换横屏";
+        }
+      };
+
+      const display = document.getElementById("formula-display");
+      const resultBanner = document.getElementById("result-banner");
+      let value = "";
+      function renderValue() { display.textContent = value; }
+
+      document.getElementById("toggle-orientation").addEventListener("click", () => {
+        const next = window.__APP_BRIDGE__.orientation === "landscape" ? "portrait" : "landscape";
+        window.__APP_BRIDGE__.setOrientation(next);
+      });
+
+      document.querySelectorAll(".keyboard .key").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-key");
+          if (k === "CLEAR") value = "";
+          else value += k;
+          renderValue();
+        });
+      });
+
+      // Render submit button: standard vs mutated (simulates frontend refactor breaking data-testid & label)
+      const actionArea = document.getElementById("action-area");
+      const submitBtn = document.createElement("button");
+      if (variant === "mutated") {
+        submitBtn.className = "submit-btn-mutated";
+        submitBtn.id = "btn-v2-handin";
+        submitBtn.setAttribute("role", "button");
+        submitBtn.setAttribute("aria-label", "确认交卷按钮");
+        submitBtn.textContent = "确认交卷";
+      } else {
+        submitBtn.className = "primary";
+        submitBtn.setAttribute("data-testid", "submit-answer");
+        submitBtn.textContent = "提交答案";
+      }
+      submitBtn.addEventListener("click", () => {
+        resultBanner.className = "result show loading";
+        resultBanner.textContent = "正在批改中...";
+        submitBtn.disabled = true;
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          if (value === "x+1") {
+            resultBanner.className = "result show ok";
+            resultBanner.textContent = "提交成功：回答正确（x+1）";
+          } else {
+            resultBanner.className = "result show err";
+            resultBanner.textContent = "提交完成：答案不匹配，当前为 " + (value || "空");
+          }
+        }, 300);
+      });
+      actionArea.appendChild(submitBtn);
+
+      // Render popup overlay
+      const popupLayer = document.getElementById("popup-layer");
+      if (popupMode === "eye-care") {
+        popupLayer.innerHTML = `
+          <div class="overlay" data-popup="eye-care" role="dialog" aria-label="护眼提醒">
+            <div class="modal">
+              <h2>护眼提醒</h2>
+              <p>您已连续学习 20 分钟，请远眺休息 20 秒后再继续答题。</p>
+              <button class="primary" data-testid="dismiss-eye-care">我知道了，继续学习</button>
+            </div>
+          </div>`;
+        popupLayer.querySelector('[data-testid="dismiss-eye-care"]').addEventListener("click", () => {
+          popupLayer.innerHTML = "";
+        });
+      } else if (popupMode === "force-upgrade") {
+        popupLayer.innerHTML = `
+          <div class="overlay" data-popup="force-upgrade" role="dialog" aria-label="强制升级">
+            <div class="modal">
+              <h2>重磅升级</h2>
+              <p>当前版本过低，请立即更新后再继续使用。</p>
+              <button class="primary" data-testid="force-upgrade-btn">立即更新</button>
+            </div>
+          </div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

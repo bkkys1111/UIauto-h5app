@@ -1,0 +1,12 @@
+# 运行输出、截图与打包产物
+output/
+dist/
+*.tgz
+*.zip
+
+# 依赖与系统文件
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*

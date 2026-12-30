@@ -1,0 +1,19 @@
+{
+  "schema_version": "hybrid-case/v1",
+  "case_id": "REAL-LEARNB-AI-CLASS-CUSTOMIZE",
+  "title": "AI定制班：完成定制流程并校验入班/退出（真机 WebView CDP）",
+  "package": "com.yangcong345.android.phone",
+  "environment": "test",
+  "platforms": ["android-cdp", "ios-visual", "harmony-visual"],
+  "note": "对应 自动化测试用例/学习B-核心用例online测试用例_安卓.md 第 1 条；适配 v7.122.0 顶部直出「定制班」Tab，使用多 WebView 自动追踪 + 真触摸事件 dispatchTouchEvent。",
+  "flow": [
+    { "step": "R1", "name": "进入「定制班」Tab", "target_text": "定制班" },
+    { "step": "R2", "name": "进入「全部班课」", "target_text": "全部班课" },
+    { "step": "R3", "name": "自动关闭张无限老师引导浮层（如有）", "optional_dismiss_text": "我知道啦" },
+    { "step": "R4", "name": "点击「定制更多班课」并切换至新 WebView", "selector": ".recommend-entry_title", "expect_url_contains": "/nav-aiClass/customize" },
+    { "step": "R5", "name": "完成向导 10%~100%（60%自动选成绩水平，100%选周一~周五）", "days": ["周一", "周二", "周三", "周四", "周五"] },
+    { "step": "R6", "name": "等待生成完成并点击「查看结果」", "target_text": "查看结果", "expect_url_contains": "/nav-aiClass/result" },
+    { "step": "R7", "name": "滚动到底部点击「开始学习」并验证回到 nav-tabStudy", "target_text": "开始学习", "expect_url_contains": "/nav-tabStudy" },
+    { "step": "R8", "name": "进入班课详情尝试「调整班课」真触摸并检查退出入口", "target_text": "调整班课" }
+  ]
+}
